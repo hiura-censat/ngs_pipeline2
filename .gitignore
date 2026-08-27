@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+dist/
+build/
+*.egg-info/
+data/*
+!data/.gitkeep
+references/*
+!references/.gitkeep
+results/
+*.log
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example

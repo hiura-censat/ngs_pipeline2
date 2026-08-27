@@ -1,0 +1,3 @@
+threads: 10
+input_dir: raw
+resume: true

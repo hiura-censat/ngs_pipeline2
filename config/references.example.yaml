@@ -1,0 +1,10 @@
+references:
+  GRCh38:
+    star_index: /references/star_index/GRCh38
+    rsem_index: /references/rsem_index/GRCh38/GRCh38
+    bowtie2_index: /references/bowtie2_index/GRCh38_noalt_as/GRCh38_noalt_as
+    blacklist_bed: /references/blacklist_bed/hg38-blacklist.v2/hg38-blacklist.v2.bed
+    strandedness: none
+  chm13v2.0:
+    bowtie2_index: /references/bowtie2_index/chm13v2.0/chm13v2.0
+    satellite_gtf: /references/gtf/chm13v2.0_censat_v2.1.gtf

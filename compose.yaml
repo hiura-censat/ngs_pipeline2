@@ -1,0 +1,39 @@
+name: ngs-pipeline2
+
+x-common: &common
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: ngs-pipeline2:0.1.0
+  user: "${UID:-1000}:${GID:-1000}"
+  working_dir: /data
+  environment:
+    HOME: /tmp
+    NGS2_DATA_ROOT: /data
+    NGS2_REFERENCES: /app/config/references.yaml
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+  volumes:
+    - ${NGS2_DATA_DIR:-./data}:/data
+    - ${NGS2_REFERENCE_DIR:-./references}:/references:ro
+    - ${NGS2_REFERENCES_FILE:-./config/references.example.yaml}:/app/config/references.yaml:ro
+
+services:
+  app:
+    <<: *common
+    command: ["ngs-pipeline2", "web"]
+    ports:
+      - "${NGS2_PORT:-8501}:8501"
+
+  runner:
+    <<: *common
+    entrypoint: ["micromamba", "run", "-n", "base", "ngs-pipeline2"]
+
+  dev:
+    <<: *common
+    stdin_open: true
+    tty: true
+    command: ["bash"]
+
+  test:
+    <<: *common
+    entrypoint: ["micromamba", "run", "-n", "base", "/app/docker/smoke-test.sh"]

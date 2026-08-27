@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ngs-pipeline2"
+version = "0.1.0"
+description = "Container-first bulk RNA-seq, satellite RNA-seq and ATAC-seq application"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["PyYAML>=6.0", "streamlit>=1.41"]
+
+[project.scripts]
+ngs-pipeline2 = "ngs_pipeline2.cli:main"
+ngs2 = "ngs_pipeline2.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ngs_pipeline2"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
