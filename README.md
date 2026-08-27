@@ -125,6 +125,45 @@ pull it with Apptainer on the cluster. Bind analysis data to `/data`, reference
 data to `/references`, and a references YAML file to
 `/app/config/references.yaml`.
 
+### Build an Apptainer/Singularity image
+
+Convert the locally built Docker image:
+
+```bash
+docker compose build runner
+apptainer build ngs_pipeline2_0.1.0.sif \
+  docker-daemon://ngs-pipeline2:0.1.0
+```
+
+Use `singularity` in place of `apptainer` on clusters that provide the former
+command. SIF files are excluded from Git because they are large binary build
+artifacts.
+
+Check the software in the image. The Micromamba entrypoint must be included
+when using `exec` so that the bioinformatics environment is added to `PATH`:
+
+```bash
+apptainer exec --cleanenv ngs_pipeline2_0.1.0.sif \
+  /usr/local/bin/_entrypoint.sh ngs-pipeline2 check
+```
+
+Run satellite RNA-seq on a cluster:
+
+```bash
+apptainer exec --cleanenv \
+  --bind /absolute/path/to/analysis-data:/data \
+  --bind /absolute/path/to/reference-data:/references:ro \
+  --bind "$PWD/config/references.yaml:/app/config/references.yaml:ro" \
+  ngs_pipeline2_0.1.0.sif \
+  /usr/local/bin/_entrypoint.sh ngs-pipeline2 run sat-rnaseq \
+    --data-root /data \
+    --samples Sample01 Sample02 \
+    --input-dir raw \
+    --read-type paired \
+    --reference chm13v2.0 \
+    --threads 10
+```
+
 ## Scope
 
 Version 0.1.0 provides the application foundation and the four primary

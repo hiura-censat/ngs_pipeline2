@@ -11,6 +11,7 @@ references/*
 !references/.gitkeep
 results/
 *.log
+*.sif
 # Local credentials and environment overrides
 .env
 .env.*
