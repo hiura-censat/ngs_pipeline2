@@ -29,12 +29,17 @@ RUN cp config/references.example.yaml config/references.yaml \
     && micromamba run -n base python -m pip install --no-cache-dir .
 
 USER root
-RUN chmod +x /app/docker/smoke-test.sh \
+RUN chmod +x /app/docker/smoke-test.sh /app/docker/entrypoint.sh \
     && mkdir -p /data /references \
-    && chown -R mambauser:users /data /references
+    && chown -R mambauser:users /data /references \
+    && ln -sf /home/mambauser/micromamba/bin/ngs-pipeline2 /usr/local/bin/ngs-pipeline2 \
+    && ln -sf /home/mambauser/micromamba/bin/ngs-pipeline2 /usr/local/bin/ngs_pipeline2
+
+# Preserve the Micromamba environment for direct Apptainer/Singularity exec.
+ENV PATH=/home/mambauser/micromamba/bin:${PATH}
 
 USER mambauser
 WORKDIR /data
 EXPOSE 8501
-ENTRYPOINT ["/usr/local/bin/_entrypoint.sh"]
-CMD ["ngs-pipeline2", "web"]
+ENTRYPOINT ["/app/docker/entrypoint.sh"]
+CMD ["web"]

@@ -139,12 +139,19 @@ Use `singularity` in place of `apptainer` on clusters that provide the former
 command. SIF files are excluded from Git because they are large binary build
 artifacts.
 
-Check the software in the image. The Micromamba entrypoint must be included
-when using `exec` so that the bioinformatics environment is added to `PATH`:
+Check the software in the image directly:
 
 ```bash
 apptainer exec --cleanenv ngs_pipeline2_0.1.0.sif \
-  /usr/local/bin/_entrypoint.sh ngs-pipeline2 check
+  ngs-pipeline2 check
+```
+
+`ngs_pipeline2` (underscore) is also provided as an alias. The image can be
+used as an executable; arguments after the SIF file are passed to the CLI:
+
+```bash
+apptainer run ngs_pipeline2_0.1.0.sif --help
+apptainer run ngs_pipeline2_0.1.0.sif check
 ```
 
 Run satellite RNA-seq on a cluster:
@@ -155,7 +162,7 @@ apptainer exec --cleanenv \
   --bind /absolute/path/to/reference-data:/references:ro \
   --bind "$PWD/config/references.yaml:/app/config/references.yaml:ro" \
   ngs_pipeline2_0.1.0.sif \
-  /usr/local/bin/_entrypoint.sh ngs-pipeline2 run sat-rnaseq \
+  ngs-pipeline2 run sat-rnaseq \
     --data-root /data \
     --samples Sample01 Sample02 \
     --input-dir raw \
