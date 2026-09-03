@@ -9,6 +9,7 @@ import streamlit as st
 from ngs_pipeline2.config import load_references
 from ngs_pipeline2.models import RunRequest
 from ngs_pipeline2.runner import run
+from ngs_pipeline2.workflows import find_fastqs
 
 DATA_ROOT = Path(os.environ.get("NGS2_DATA_ROOT", "/data"))
 REFERENCES_FILE = Path(os.environ.get("NGS2_REFERENCES", "/app/config/references.yaml"))
@@ -52,7 +53,8 @@ if not sample_candidates:
 elif samples:
     rows = []
     for sample in samples:
-        fastqs = sorted((DATA_ROOT / sample / input_dir).glob("*.fastq.gz"))
+        directory = DATA_ROOT / sample / input_dir
+        fastqs = find_fastqs(directory) if directory.is_dir() else ()
         rows.append({"sample": sample, "FASTQ": len(fastqs), "files": ", ".join(x.name for x in fastqs)})
     st.dataframe(rows, use_container_width=True, hide_index=True)
 else:

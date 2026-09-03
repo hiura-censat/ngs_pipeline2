@@ -18,14 +18,31 @@ def _q(value: Path | str) -> str:
     return shlex.quote(str(value))
 
 
+def find_fastqs(directory: Path) -> tuple[Path, ...]:
+    """Return readable FASTQ files using either common gzip suffix."""
+    suffixes = (".fastq.gz", ".fq.gz")
+    candidates = tuple(sorted(path for path in directory.iterdir() if path.name.endswith(suffixes)))
+    unreadable = tuple(path for path in candidates if not path.is_file())
+    if unreadable:
+        names = ", ".join(path.name for path in unreadable)
+        raise ValueError(
+            f"FASTQ file(s) are not readable inside the container: {names}. "
+            "If these are symbolic links, bind-mount their target directory as well."
+        )
+    return candidates
+
+
 def _fastqs(request: RunRequest, sample: str) -> tuple[Path, ...]:
     directory = request.data_root / sample / request.input_dir
     if not directory.is_dir():
         raise ValueError(f"FASTQ directory does not exist: {directory}")
-    files = tuple(sorted(directory.glob("*.fastq.gz")))
+    files = find_fastqs(directory)
     expected = 2 if request.read_type == "paired" else 1
     if len(files) != expected:
-        raise ValueError(f"{directory} must contain exactly {expected} .fastq.gz file(s); found {len(files)}")
+        raise ValueError(
+            f"{directory} must contain exactly {expected} .fastq.gz or .fq.gz file(s); "
+            f"found {len(files)}"
+        )
     return files
 
 

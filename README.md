@@ -60,8 +60,10 @@ analysis-data/
         └── Sample02_R2.fastq.gz
 ```
 
-R1 and R2 are selected by natural filename sorting. Each paired sample input
-directory must contain exactly two `.fastq.gz` files.
+R1 and R2 are selected by natural filename sorting. Both `.fastq.gz` and
+`.fq.gz` are accepted. Each paired sample input directory must contain exactly
+two FASTQ files. Symbolic links are supported when their target paths are also
+visible inside the container (bind-mount the target directory when needed).
 
 ## CLI
 
